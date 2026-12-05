@@ -52,8 +52,8 @@ button:hover{border-color:var(--acc2)}button:disabled{opacity:.5;cursor:wait}
   <h2>Template</h2><div class="presets" id="presets"></div>
 
   <div class="card"><h2>Produk</h2><div class="g1">
-    <div><label for="k-g.produk">Nama / jenis produk</label><input id="k-g.produk" data-k="g.produk"></div>
-    <div class="up"><img class="thumb" id="pimg" alt="Gambar produk"><div><label for="pfile">Gambar produk</label><input type="file" id="pfile" accept="image/*"><p class="note">Hanya untuk pratinjau. Lampirkan gambar yang sama di generator video kamu.</p></div></div>
+    <div><label for="k-g.produk">Nama / jenis produk (opsional, otomatis ikut gambar)</label><input id="k-g.produk" data-k="g.produk" placeholder="Kosongkan jika sudah lampirkan gambar produk"></div>
+    <div class="up"><img class="thumb" id="pimg" alt="Gambar produk"><div><label for="pfile">Gambar produk</label><input type="file" id="pfile" accept="image/*"><p class="note">Prompt otomatis memakai produk dari gambar ini. Lampirkan gambar yang sama di generator video kamu.</p></div></div>
     <div class="tg" style="margin:0"><label><input type="checkbox" data-k="opt.lock"> Kunci detail produk (warna, print, bentuk, label tidak boleh berubah)</label></div>
   </div></div>
 
@@ -138,7 +138,7 @@ const optKV=a=>a.map(([l,v])=>`<option value="${esc(v)}">${esc(l)}</option>`).jo
 const clone=o=>JSON.parse(JSON.stringify(o));
 let st={g:{bgMode:"ai",warna:""},opt:{ov:false,sfx:true,vo:false,lock:true,ovs:OVS[0][1],ovp:OVP[2][1]},hook:"",cta:"",caption:"",tags:[],sfx:"",s:[]};
 let pimg=null,bimg=null;
-function applyPreset(k){const p=clone(PRESETS[k]);st.g={...st.g,...p.g};st.s=p.s.map(s=>({...s,ov:"",vo:""}));st.sfx=p.sfx;fill()}
+function applyPreset(k){const p=clone(PRESETS[k]);st.g={...st.g,...p.g};if(pimg)st.g.produk="";st.s=p.s.map(s=>({...s,ov:"",vo:""}));st.sfx=p.sfx;fill()}
 const get=(p)=>p.split(".").reduce((o,k)=>o?.[k],st);
 const set=(p,v)=>{const a=p.split(".");const l=a.pop();a.reduce((o,k)=>o[k],st)[l]=v};
 function fill(){if(!st.hook)st.hook=HOOKS[0];if(!st.cta)st.cta=CTAS[0];
@@ -162,7 +162,7 @@ function renderShots(){const n=st.s.length;$("cnt").value=String(n);
  <div class="n-vo"><label>Voice over</label><input data-i="${i}" data-f="vo" value="${esc(s.vo)}" placeholder="${esc(dflt)}"></div></div></div>`}).join("")}
 function timeline(){let t=0;const n=st.s.length;return st.s.map((s,i)=>{const a=t;t+=Number(s.dur)||0;const d=i===0?st.hook:(i===n-1&&n>1?st.cta:"");return{...s,a,b:t,role:i===0?"Hook":(i===n-1&&n>1?"CTA":""),ovT:st.opt.ov?(s.ov||d):"",voT:st.opt.vo?(s.vo||d):""}})}
 function bgText(){return st.g.bgMode==="img"?"use the attached background image as the backdrop, keep it unchanged":(((st.g.warna?st.g.warna+" ":"")+(st.g.latar||"")).trim()||"-")}
-function ctx(total){const g=st.g;return `Vertical 9:16 video, ${total} seconds, TikTok affiliate product video. Product: ${g.produk||"(isi produk)"}${pimg?" (match the attached product photo exactly)":""}. Background: ${bgText()}. Talent: ${g.tangan||"-"}. Lighting: ${g.cahaya||"-"}.${st.opt.lock?" "+LOCK:""}`}
+function ctx(total){const g=st.g;return `Vertical 9:16 video, ${total} seconds, TikTok affiliate product video. Product: ${pimg?"the exact product shown in the attached product photo"+(g.produk?" ("+g.produk+")":"")+", match it exactly; adapt the actions to this product type":(g.produk||"(isi produk atau lampirkan gambar)")}. Background: ${bgText()}. Talent: ${g.tangan||"-"}. Lighting: ${g.cahaya||"-"}.${st.opt.lock?" "+LOCK:""}`}
 function shotLine(s,withTime){let x=(withTime?`${s.a}-${s.b}s${s.role&&st.opt.ov?" ["+s.role+"]":""}: `:"")+`${s.angle}, ${s.move}. ${s.aksi||"(isi aksi)"}${s.suasana?". Mood: "+s.suasana:""}.`;
  if(s.ovT)x+=` On-screen text (${st.opt.ovs}, ${st.opt.ovp}, inside safe area): "${s.ovT}".`;
  if(s.voT)x+=` Voice over (Indonesian, friendly female): "${s.voT}".`;return x}
@@ -183,7 +183,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.name==="bg"){st.g.b
  if(t.id==="cnt"){setCount(+t.value);return}
  if(t.dataset.k&&t.type==="checkbox")renderOut()});
 function readImg(file,img,cb){if(!file)return;const r=new FileReader();r.onload=()=>{img.src=r.result;img.style.display="block";cb({blob:file})};r.readAsDataURL(file)}
-$("pfile").addEventListener("change",e=>readImg(e.target.files[0],$("pimg"),v=>{pimg=v;renderOut()}));
+$("pfile").addEventListener("change",e=>readImg(e.target.files[0],$("pimg"),v=>{pimg=v;if(Object.values(PRESETS).some(p=>p.g.produk===st.g.produk)){st.g.produk="";$("k-g.produk").value=""}renderOut()}));
 $("bfile").addEventListener("change",e=>readImg(e.target.files[0],$("bimg"),v=>{bimg=v;renderOut()}));
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.p){applyPreset(b.dataset.p);return}
