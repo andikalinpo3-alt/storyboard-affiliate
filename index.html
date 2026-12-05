@@ -90,12 +90,13 @@ button:hover{border-color:var(--acc2)}button:disabled{opacity:.5;cursor:wait}
   <div id="shots"></div>
 
   <div class="card"><h2>Caption dan hashtag</h2><div class="g1">
-    <div><label for="k-caption">Caption</label><textarea id="k-caption" data-k="caption" rows="3" placeholder="Caption singkat yang mengajak beli"></textarea></div>
+    <div><label for="k-caption">Caption (<span id="capc">0</span> karakter, ideal di bawah 150)</label><textarea id="k-caption" data-k="caption" rows="3" placeholder="Caption singkat yang mengajak beli"></textarea></div>
     <div><label for="tagin">Hashtag (maksimal 5) <span id="tagc">0/5</span></label><input id="tagin" placeholder="Ketik lalu tekan Enter"><div class="chips" id="tags" style="margin-top:8px"></div></div>
   </div></div>
 </main>
 
 <aside class="right">
+  <div class="row"><button id="exp" class="pri">Ekspor semua (.txt)</button><button id="rst">Reset proyek</button></div>
   <div class="card"><h2>Storyboard</h2><p class="tot" id="tot"></p><div class="strip" id="strip"></div></div>
   <div class="card"><div class="row"><h2>Prompt gabungan</h2><button class="pri" data-copy="all">Salin</button></div><div class="out" id="all"></div></div>
   <div class="card"><div class="row"><h2>Prompt per shot</h2><button data-copy="per">Salin semua</button></div><div class="out" id="per"></div></div>
@@ -157,7 +158,7 @@ function shotLine(s,withTime){let x=(withTime?`${s.a}-${s.b}s${s.role?" ["+s.rol
  if(s.ovT)x+=` On-screen text (clean bold sans-serif, safe area): "${s.ovT}".`;
  if(st.opt.sfx&&st.sfx)x+=` Sound: ${st.sfx}.`;
  if(s.voT)x+=` Voice over (Indonesian, friendly female): "${s.voT}".`;return x}
-function renderOut(){const tl=timeline(),total=tl.length?tl[tl.length-1].b:0,g=st.g;
+function renderOut(){save();$("capc").textContent=(st.caption||"").length;const tl=timeline(),total=tl.length?tl[tl.length-1].b:0,g=st.g;
  $("tot").textContent=`${tl.length} shot, total ${total} detik, rasio 9:16`;
  $("strip").innerHTML=tl.map((s,i)=>`<div class="frame"><div><div class="t">${i+1} · ${s.a}-${s.b}s${s.role?" · "+s.role:""}</div><div class="a">${esc(s.angle)}</div></div><div class="x">${esc(s.ovT||(s.aksi||"").slice(0,60))}</div></div>`).join("");
  const vo=tl.filter(s=>s.voT).map(s=>s.voT).join(" ");
@@ -199,7 +200,14 @@ $("k-g.link").addEventListener("change",()=>{fromLink();scrapeDesc()});
 $("scrapebtn").addEventListener("click",()=>{fromLink();scrapeDesc(true)});
 // Ide dari Claude
 let sample=null;
-async function initSample(){try{if(window.claude&&claude.use){sample=await claude.use("sample");if(sample){$("gen").classList.remove("hide");$("draft").classList.remove("hide")}}}catch(_){}}
+function apiSample(){const pw=()=>{try{return localStorage.getItem("sb_pw")||""}catch(_){return""}};
+ const call=async(q,retry)=>{const r=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json","x-app-password":pw()},body:JSON.stringify({prompt:q})});
+  if(r.status===401&&!retry){const p=window.prompt("Kata sandi aplikasi:");if(p){try{localStorage.setItem("sb_pw",p)}catch(_){}return call(q,true)}}
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===429?"rate_limited":"error",message:d.error||"Gagal"};return{text:d.text||""}};
+ const f=q=>call(q);f.json=async q=>JSON.parse((await call(q)).text.replace(/```json|```/g,"").trim());f.limits=async()=>({images:false});return f}
+async function initSample(){try{if(window.claude&&claude.use)sample=await claude.use("sample")}catch(_){}
+ if(!sample){try{const r=await fetch("/api/ai");const d=await r.json();if(d&&d.ready)sample=apiSample()}catch(_){}}
+ if(sample){$("gen").classList.remove("hide");$("draft").classList.remove("hide")}}
 $("gen").addEventListener("click",async()=>{if(!sample)return;const b=$("gen"),m=$("genmsg");b.disabled=true;m.textContent="Claude sedang menulis ide...";
  const g=st.g;const q=`Kamu copywriter TikTok affiliate Indonesia untuk produk baju anak dan fashion. Produk: ${g.produk||"-"}. Deskripsi: ${(g.desk||"-").slice(0,1500)}. ${st.hookStyle.startsWith("Auto")?"Pilih sendiri gaya hook yang paling efektif untuk produk ini":"Gaya hook: "+st.hookStyle}. ${st.ctaStyle.startsWith("Auto")?"Pilih sendiri gaya CTA yang paling efektif":"Gaya CTA: "+st.ctaStyle}. Tujuan: banyak penonton berhenti scroll dan banyak yang checkout. Balas HANYA JSON tanpa teks lain: {"hooks":[5 kalimat hook bahasa Indonesia santai, maksimal 12 kata, kuat di 3 detik pertama],"ctas":[5 kalimat CTA bahasa Indonesia, maksimal 12 kata, arahkan ke keranjang kuning atau checkout, ada urgensi yang wajar],"caption":"caption maksimal 150 karakter","hashtags":[maksimal 5 hashtag tanpa tanda #],"produk_en":"deskripsi produk satu kalimat dalam bahasa Inggris untuk prompt video","rekomendasi_gaya":"satu kalimat: gaya hook dan gaya CTA yang kamu pilih beserta alasannya"}`;
  try{const o={};if(pimg&&sample.limits){const l=await sample.limits();if(l&&l.images)o.images=[pimg.blob]}
@@ -213,7 +221,12 @@ $("gen").addEventListener("click",async()=>{if(!sample)return;const b=$("gen"),m
  b.disabled=false});
 $("k-hookStyle").innerHTML=opt(HOOKS,st.hookStyle);$("k-ctaStyle").innerHTML=opt(CTAS,st.ctaStyle);
 $("presets").innerHTML=Object.keys(PRESETS).map(k=>`<button data-p="${esc(k)}">${esc(k)}</button>`).join("");
-applyPreset("Unboxing baju anak");initSample();
+function save(){try{localStorage.setItem("sb_v1",JSON.stringify(st))}catch(_){}}
+function restore(){try{const j=localStorage.getItem("sb_v1");if(j){const o=JSON.parse(j);if(o&&Array.isArray(o.s)&&o.s.length){st={...st,...o};fill();return}}}catch(_){}applyPreset("Unboxing baju anak")}
+$("exp").addEventListener("click",()=>{const t=["PRODUK: "+(st.g.produk||"-"),"HOOK: "+(st.hook||"-"),"CTA: "+(st.cta||"-"),"","== PROMPT GABUNGAN ==",$("all").textContent,"","== PROMPT PER SHOT ==",$("per").textContent,"","== CAPTION DAN HASHTAG ==",$("cap").textContent].join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download="video-affiliate.txt";document.body.appendChild(a);a.click();a.remove()});
+$("rst").addEventListener("click",()=>{if(!window.confirm("Hapus semua isian dan mulai dari template?"))return;try{localStorage.removeItem("sb_v1")}catch(_){}st.hook="";st.cta="";st.caption="";st.tags=[];st.hooks=[];st.ctas=[];st.g={link:"",desk:"",bgMode:"ai"};applyPreset("Unboxing baju anak")});
+restore();initSample();
 </script>
 </body>
 </html>
