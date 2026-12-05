@@ -52,9 +52,6 @@ button:hover{border-color:var(--acc2)}button:disabled{opacity:.5;cursor:wait}
 
   <div class="card"><h2>Produk</h2><div class="g1">
     <div><label for="k-g.produk">Nama / jenis produk</label><input id="k-g.produk" data-k="g.produk"></div>
-    <div><label for="k-g.link">Link Tokopedia</label><input id="k-g.link" data-k="g.link" placeholder="https://www.tokopedia.com/..."><p class="note" id="linkmsg" role="status"></p></div>
-    <div><label for="k-g.desk">Deskripsi produk</label><textarea id="k-g.desk" data-k="g.desk" rows="4" placeholder="Tempel deskripsi produk"></textarea>
-    <p class="note">Tempel deskripsi dari halaman Tokopedia, atau buat draf dari nama produk.</p><button id="draft" style="margin-top:8px">Buat draf deskripsi dari nama produk</button></div>
     <div class="up"><img class="thumb" id="pimg" alt="Gambar produk"><div><label for="pfile">Gambar produk</label><input type="file" id="pfile" accept="image/*"><p class="note">Hanya untuk pratinjau. Lampirkan gambar yang sama di generator video kamu.</p></div></div>
   </div></div>
 
@@ -120,7 +117,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const opt=(a,v)=>a.map(o=>`<option${o===v?" selected":""}>${esc(o)}</option>`).join("");
 const clone=o=>JSON.parse(JSON.stringify(o));
-let st={g:{link:"",desk:"",bgMode:"ai"},opt:{ov:true,sfx:true,vo:false},hook:"",cta:"",hookStyle:HOOKS[0],ctaStyle:CTAS[0],caption:"",tags:[],hooks:[],ctas:[],sfx:"",s:[]};
+let st={g:{bgMode:"ai"},opt:{ov:true,sfx:true,vo:false},hook:"",cta:"",hookStyle:HOOKS[0],ctaStyle:CTAS[0],caption:"",tags:[],hooks:[],ctas:[],sfx:"",s:[]};
 let pimg=null,bimg=null;
 function applyPreset(k){const p=clone(PRESETS[k]);st.g={...st.g,...p.g};st.s=p.s.map(s=>({...s,ov:"",vo:""}));st.sfx=p.sfx;fill()}
 const get=(p)=>p.split(".").reduce((o,k)=>o?.[k],st);
@@ -159,7 +156,7 @@ function renderOut(){save();const tl=timeline(),total=tl.length?tl[tl.length-1].
  $("all").textContent=`${ctx(total)}\n\nShot list:\n${tl.map(s=>shotLine(s,true)).join("\n")}\n\n${st.opt.vo&&vo?`Voice over script (Indonesian): ${vo}\n\n`:""}Avoid: ${g.negatif||"-"}.`;
  $("cap").textContent=autoCap()}
 document.addEventListener("input",e=>{const t=e.target;
- if(t.dataset.k){set(t.dataset.k,t.type==="checkbox"?t.checked:t.value);if(t.type==="checkbox")sync();if(t.dataset.k==="hook"||t.dataset.k==="cta")renderShots();if(t.dataset.k==="g.link")fromLink();renderOut()}
+ if(t.dataset.k){set(t.dataset.k,t.type==="checkbox"?t.checked:t.value);if(t.type==="checkbox")sync();if(t.dataset.k==="hook"||t.dataset.k==="cta")renderShots();renderOut()}
  else if(t.dataset.f){const s=st.s[+t.dataset.i];s[t.dataset.f]=t.dataset.f==="dur"?Math.max(1,Number(t.value)||1):t.value;renderOut()}});
 document.addEventListener("change",e=>{const t=e.target;if(t.name==="bg"){st.g.bgMode=t.value;sync()}
  if(t.dataset.k&&t.type==="checkbox")renderOut()});
@@ -178,8 +175,6 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 function copy(txt){const done=ok=>{$("msg").textContent=ok?"Tersalin.":"Gagal menyalin. Blok teks lalu salin manual.";setTimeout(()=>$("msg").textContent="",2500)};
  const fb=()=>{try{const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();done(ok)}catch(_){done(false)}};
  try{navigator.clipboard.writeText(txt).then(()=>done(true),fb)}catch(_){fb()}}
-function fromLink(){try{const u=new URL(st.g.link.trim());if(!/tokopedia/.test(u.hostname))return;const slug=u.pathname.split("/").filter(Boolean)[1];if(!slug)return;const name=decodeURIComponent(slug).replace(/-/g," ").replace(/\s+/g," ").trim();st.g.produk=name;$("k-g.produk").value=name;$("linkmsg").textContent="Nama produk diambil dari link: "+name}catch(_){}}
-$("draft").addEventListener("click",async()=>{if(!sample)return;const b=$("draft");b.disabled=true;$("linkmsg").textContent="Gemini sedang menulis draf...";try{const t=await sample(`Tulis deskripsi produk singkat (maksimal 80 kata, bahasa Indonesia) untuk produk "${st.g.produk||"-"}" berdasarkan nama produknya saja. Jangan mengarang spesifikasi yang tidak bisa disimpulkan dari nama. Balas hanya deskripsinya.`);st.g.desk="[Draf dari Gemini, bandingkan dengan deskripsi asli] "+String(t.text||"").trim();$("k-g.desk").value=st.g.desk;$("linkmsg").textContent="Draf dibuat. Periksa dengan halaman Tokopedia."}catch(err){$("linkmsg").textContent=err&&(err.code==="nokey"||err.code==="badkey")?err.message:"Draf belum bisa dibuat."}b.disabled=false});
 // Ide dari Gemini
 const gkey=()=>{try{return localStorage.getItem("sb_gkey")||""}catch(_){return""}};
 $("gkey").value=gkey();
@@ -192,7 +187,7 @@ function apiSample(){
  const f=q=>call(q);f.json=async q=>{const t=(await call(q)).text;return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))};f.limits=async()=>({images:false});return f}
 const sample=apiSample();
 $("gen").addEventListener("click",async()=>{if(!sample)return;const b=$("gen"),m=$("genmsg");b.disabled=true;m.textContent="Gemini sedang menulis ide...";
- const g=st.g;const q=`Kamu copywriter TikTok affiliate Indonesia untuk produk baju anak dan fashion. Produk: ${g.produk||"-"}. Deskripsi: ${(g.desk||"-").slice(0,1500)}. ${st.hookStyle.startsWith("Auto")?"Pilih sendiri gaya hook yang paling efektif untuk produk ini":"Gaya hook: "+st.hookStyle}. ${st.ctaStyle.startsWith("Auto")?"Pilih sendiri gaya CTA yang paling efektif":"Gaya CTA: "+st.ctaStyle}. Tujuan: banyak penonton berhenti scroll dan banyak yang checkout. Balas HANYA JSON tanpa teks lain: {"hooks":[5 kalimat hook bahasa Indonesia santai, maksimal 12 kata, kuat di 3 detik pertama],"ctas":[5 kalimat CTA bahasa Indonesia, maksimal 12 kata, arahkan ke keranjang kuning atau checkout, ada urgensi yang wajar],"caption":"caption maksimal 150 karakter","hashtags":[maksimal 5 hashtag tanpa tanda #],"produk_en":"deskripsi produk satu kalimat dalam bahasa Inggris untuk prompt video","rekomendasi_gaya":"satu kalimat: gaya hook dan gaya CTA yang kamu pilih beserta alasannya"}`;
+ const g=st.g;const q=`Kamu copywriter TikTok affiliate Indonesia untuk produk baju anak dan fashion. Produk: ${g.produk||"-"}. ${st.hookStyle.startsWith("Auto")?"Pilih sendiri gaya hook yang paling efektif untuk produk ini":"Gaya hook: "+st.hookStyle}. ${st.ctaStyle.startsWith("Auto")?"Pilih sendiri gaya CTA yang paling efektif":"Gaya CTA: "+st.ctaStyle}. Tujuan: banyak penonton berhenti scroll dan banyak yang checkout. Balas HANYA JSON tanpa teks lain: {"hooks":[5 kalimat hook bahasa Indonesia santai, maksimal 12 kata, kuat di 3 detik pertama],"ctas":[5 kalimat CTA bahasa Indonesia, maksimal 12 kata, arahkan ke keranjang kuning atau checkout, ada urgensi yang wajar],"caption":"caption maksimal 150 karakter","hashtags":[maksimal 5 hashtag tanpa tanda #],"produk_en":"deskripsi produk satu kalimat dalam bahasa Inggris untuk prompt video","rekomendasi_gaya":"satu kalimat: gaya hook dan gaya CTA yang kamu pilih beserta alasannya"}`;
  try{const o={};if(pimg&&sample.limits){const l=await sample.limits();if(l&&l.images)o.images=[pimg.blob]}
   const r=await sample.json(q,o);
   st.hooks=(r.hooks||[]).map(String).slice(0,5);st.ctas=(r.ctas||[]).map(String).slice(0,5);
@@ -208,7 +203,7 @@ function save(){try{localStorage.setItem("sb_v1",JSON.stringify(st))}catch(_){}}
 function restore(){try{const j=localStorage.getItem("sb_v1");if(j){const o=JSON.parse(j);if(o&&Array.isArray(o.s)&&o.s.length){st={...st,...o};fill();return}}}catch(_){}applyPreset("Unboxing baju anak")}
 $("exp").addEventListener("click",()=>{const t=["PRODUK: "+(st.g.produk||"-"),"HOOK: "+(st.hook||"-"),"CTA: "+(st.cta||"-"),"","== PROMPT GABUNGAN ==",$("all").textContent,"","== CAPTION DAN HASHTAG ==",$("cap").textContent].join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download="video-affiliate.txt";document.body.appendChild(a);a.click();a.remove()});
-$("rst").addEventListener("click",()=>{if(!window.confirm("Hapus semua isian dan mulai dari template?"))return;try{localStorage.removeItem("sb_v1")}catch(_){}st.hook="";st.cta="";st.caption="";st.tags=[];st.hooks=[];st.ctas=[];st.g={link:"",desk:"",bgMode:"ai"};applyPreset("Unboxing baju anak")});
+$("rst").addEventListener("click",()=>{if(!window.confirm("Hapus semua isian dan mulai dari template?"))return;try{localStorage.removeItem("sb_v1")}catch(_){}st.hook="";st.cta="";st.caption="";st.tags=[];st.hooks=[];st.ctas=[];st.g={bgMode:"ai"};applyPreset("Unboxing baju anak")});
 restore();
 </script>
 </body>
