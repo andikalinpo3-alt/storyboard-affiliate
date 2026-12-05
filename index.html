@@ -43,7 +43,7 @@ button:hover{border-color:var(--acc2)}button:disabled{opacity:.5;cursor:wait}
 [data-ov="off"] .n-ov,[data-sfx="off"] .n-sfx,[data-vo="off"] .n-vo,[data-bg="ai"] .n-bgimg,[data-bg="img"] .n-bgai,.hide{display:none}
 </style>
 </head>
-<body data-ov="on" data-sfx="on" data-vo="off" data-bg="ai">
+<body data-ov="off" data-sfx="on" data-vo="off" data-bg="ai">
 <div class="wrap">
 <main>
   <h1>Storyboard & prompt video affiliate</h1>
@@ -72,7 +72,7 @@ button:hover{border-color:var(--acc2)}button:disabled{opacity:.5;cursor:wait}
   </div></div>
 
   <div class="card"><h2>Teks dan audio</h2>
-    <div class="tg"><label><input type="checkbox" data-k="opt.ov" checked> Overlay text</label><label><input type="checkbox" data-k="opt.sfx" checked> Sound effect</label><label><input type="checkbox" data-k="opt.vo"> Voice over</label></div>
+    <div class="tg"><label><input type="checkbox" data-k="opt.ov"> Overlay text</label><label><input type="checkbox" data-k="opt.sfx" checked> Sound effect</label><label><input type="checkbox" data-k="opt.vo"> Voice over</label></div>
     <div class="n-sfx"><label for="k-sfx">Sound effect</label><input id="k-sfx" data-k="sfx" placeholder="plastic rustling, soft pop"></div>
   </div>
 
@@ -96,10 +96,17 @@ const HOOKS=["Orang tua wajib tahu sebelum beli baju anak ini","Ternyata baju an
 const CTAS=["Klik keranjang kuning sekarang, stok terbatas","Cek voucher dan gratis ongkir di keranjang kuning","Sudah banyak yang beli, klik keranjang kuning sekarang","Checkout sekarang sebelum kehabisan","Klik keranjang kuning di bawah, ambil sekarang"];
 const NEG="text overlays burned into the video, watermark, extra fingers, distorted logo, product changing shape";
 const PRESETS={
-"Unboxing baju anak":{g:{produk:"Kids outfit set (top and bottom) in sealed clear plastic bag",latar:"dark grey carpet",tangan:"two female hands, natural nails, no jewelry",cahaya:"soft natural daylight, clean and bright",negatif:NEG},sfx:"plastic rustling, fabric rub, soft pop",
- s:[{dur:3,angle:"Top-down POV",move:"static camera",aksi:"Two hands place the sealed clear plastic bag with the kids outfit onto the carpet and smooth it flat",suasana:"calm, satisfying, product fully visible"},
-    {dur:4,angle:"Top-down POV",move:"static camera",aksi:"Hands tear open the plastic, pull out the clothes and unfold them side by side",suasana:"crisp plastic texture, smooth natural movement"},
-    {dur:3,angle:"Close-up",move:"slow push-in",aksi:"Hands hold up the top to show fabric, stitching and print detail",suasana:"soft, premium, fabric texture in focus"}]},
+"Unboxing baju anak":{g:{produk:"Kids sage green t-shirt with white stripes on the sleeves and sides and a colorful cartoon character print on the chest, folded in a sealed clear plastic bag",latar:"dark charcoal matte surface",tangan:"two female hands, glossy pink-red nails, cream knit sleeves, no jewelry",cahaya:"soft overhead light with a gentle vignette, clean and sharp",negatif:NEG},sfx:"plastic rustling, soft fabric rub, light taps",
+ s:[{dur:1,angle:"Top-down POV",move:"static camera",aksi:"Two hands hold the sealed clear plastic bag with the folded kids t-shirt flat on the surface, chest print facing up",suasana:"clean, product fully visible"},
+    {dur:1,angle:"Top-down POV",move:"static camera",aksi:"One hand lifts the edge of the plastic and peels the bag open",suasana:"crisp plastic texture"},
+    {dur:1,angle:"Top-down POV",move:"static camera",aksi:"Hands take the folded t-shirt out of the plastic and smooth it flat",suasana:"calm, satisfying"},
+    {dur:1,angle:"Top-down POV",move:"static camera",aksi:"Hands unfold the t-shirt and lay it flat, front facing up, sleeve and side stripes visible",suasana:"neat, bright"},
+    {dur:1,angle:"Close-up",move:"slow push-in",aksi:"A fingertip touches the chest print to show the print detail",suasana:"sharp print, soft fabric"},
+    {dur:1,angle:"Close-up",move:"static camera",aksi:"Fingers lift the sleeve to show the sleeve stripes and stitching",suasana:"tactile, clear stitching"},
+    {dur:1,angle:"Close-up",move:"static camera",aksi:"Hands pull the collar open to show the ribbed neckline and the size label",suasana:"clean, readable label"},
+    {dur:1,angle:"Top-down POV",move:"static camera",aksi:"Hands flip the t-shirt to show the back, held flat on the surface",suasana:"smooth natural movement"},
+    {dur:1,angle:"Close-up",move:"slow push-in",aksi:"A fingertip points at the back print",suasana:"sharp print detail"},
+    {dur:1,angle:"Top-down POV",move:"slow pull-out",aksi:"Hands place the t-shirt front and a second t-shirt back side by side on the surface",suasana:"complete look, satisfying finish"}]},
 "Demo bahan & detail":{g:{produk:"Kids cotton t-shirt",latar:"light wooden table",tangan:"two female hands, natural nails, no jewelry",cahaya:"bright soft daylight",negatif:NEG},sfx:"soft fabric stretch, light tap",
  s:[{dur:3,angle:"Close-up",move:"slow push-in",aksi:"Fingers stretch and release the fabric to show softness and elasticity",suasana:"tactile, clean"},
     {dur:3,angle:"Close-up",move:"static camera",aksi:"Hand flips the neck label to show size and material tag",suasana:"clear and readable"},
@@ -114,7 +121,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const opt=(a,v)=>a.map(o=>`<option${o===v?" selected":""}>${esc(o)}</option>`).join("");
 const clone=o=>JSON.parse(JSON.stringify(o));
-let st={g:{bgMode:"ai"},opt:{ov:true,sfx:true,vo:false},hook:"",cta:"",caption:"",tags:[],sfx:"",s:[]};
+let st={g:{bgMode:"ai"},opt:{ov:false,sfx:true,vo:false},hook:"",cta:"",caption:"",tags:[],sfx:"",s:[]};
 let pimg=null,bimg=null;
 function applyPreset(k){const p=clone(PRESETS[k]);st.g={...st.g,...p.g};st.s=p.s.map(s=>({...s,ov:"",vo:""}));st.sfx=p.sfx;fill()}
 const get=(p)=>p.split(".").reduce((o,k)=>o?.[k],st);
@@ -137,9 +144,8 @@ function renderShots(){const n=st.s.length;
 function timeline(){let t=0;const n=st.s.length;return st.s.map((s,i)=>{const a=t;t+=Number(s.dur)||0;const d=i===0?st.hook:(i===n-1&&n>1?st.cta:"");return{...s,a,b:t,role:i===0?"Hook":(i===n-1&&n>1?"CTA":""),ovT:st.opt.ov?(s.ov||d):"",voT:st.opt.vo?(s.vo||d):""}})}
 function bgText(){return st.g.bgMode==="img"?"use the attached background image as the backdrop, keep it unchanged":(st.g.latar||"-")}
 function ctx(total){const g=st.g;return `Vertical 9:16 video, ${total} seconds, TikTok affiliate product video. Product: ${g.produk||"(isi produk)"}${pimg?" (match the attached product photo exactly)":""}. Background: ${bgText()}. Talent: ${g.tangan||"-"}. Lighting: ${g.cahaya||"-"}.`}
-function shotLine(s,withTime){let x=(withTime?`${s.a}-${s.b}s${s.role?" ["+s.role+"]":""}: `:"")+`${s.angle}, ${s.move}. ${s.aksi||"(isi aksi)"}${s.suasana?". Mood: "+s.suasana:""}.`;
+function shotLine(s,withTime){let x=(withTime?`${s.a}-${s.b}s${s.role&&st.opt.ov?" ["+s.role+"]":""}: `:"")+`${s.angle}, ${s.move}. ${s.aksi||"(isi aksi)"}${s.suasana?". Mood: "+s.suasana:""}.`;
  if(s.ovT)x+=` On-screen text (clean bold sans-serif, safe area): "${s.ovT}".`;
- if(st.opt.sfx&&st.sfx)x+=` Sound: ${st.sfx}.`;
  if(s.voT)x+=` Voice over (Indonesian, friendly female): "${s.voT}".`;return x}
 function autoCap(){const c=st.caption||[st.hook,st.cta].filter(Boolean).join(" ").slice(0,150);
  if(!c)return"(isi hook dan CTA dulu, caption dan hashtag terisi otomatis)";
@@ -150,7 +156,7 @@ function renderIdeas(){const f=(a,k)=>a.map((t,i)=>`<button class="idea${t===st[
 function renderOut(){save();renderIdeas();const tl=timeline(),total=tl.length?tl[tl.length-1].b:0,g=st.g;
  $("tot").textContent=`${tl.length} shot, total ${total} detik, rasio 9:16`;
  const vo=tl.filter(s=>s.voT).map(s=>s.voT).join(" ");
- $("all").textContent=`${ctx(total)}\n\nShot list:\n${tl.map(s=>shotLine(s,true)).join("\n")}\n\n${st.opt.vo&&vo?`Voice over script (Indonesian): ${vo}\n\n`:""}Avoid: ${g.negatif||"-"}.`;
+ $("all").textContent=`${ctx(total)}\n\nShot list:\n${tl.map(s=>shotLine(s,true)).join("\n")}\n\n${st.opt.vo&&vo?`Voice over script (Indonesian): ${vo}\n\n`:""}${st.opt.sfx&&st.sfx?`Sound for the whole video: ${st.sfx}.\n\n`:""}Avoid: ${g.negatif||"-"}.`;
  $("cap").textContent=autoCap()}
 document.addEventListener("input",e=>{const t=e.target;
  if(t.dataset.k){set(t.dataset.k,t.type==="checkbox"?t.checked:t.value);if(t.type==="checkbox")sync();if(t.dataset.k==="hook"||t.dataset.k==="cta")renderShots();renderOut()}
