@@ -59,8 +59,8 @@ button:hover{border-color:var(--acc2)}button:disabled{opacity:.5;cursor:wait}
     <div><label for="k-g.produk">Nama / jenis produk</label><input id="k-g.produk" data-k="g.produk"></div>
     <div><label for="k-g.link">Link Tokopedia</label><input id="k-g.link" data-k="g.link" placeholder="https://www.tokopedia.com/..."><button id="scrapebtn" style="margin-top:8px">Ambil deskripsi dari Tokopedia</button><p class="note" id="linkmsg" role="status"></p></div>
     <div><label for="k-g.desk">Deskripsi produk</label><textarea id="k-g.desk" data-k="g.desk" rows="4" placeholder="Tempel deskripsi dari halaman Tokopedia"></textarea>
-    <p class="note">Halaman ini hanya bisa membaca nama produk dari link. Untuk deskripsi asli, kirim link ke Claude di chat lalu tempel hasilnya di sini, atau buat draf dari nama produk.</p><button id="draft" class="hide" style="margin-top:8px">Buat draf deskripsi dari nama produk</button></div>
-    <div class="up"><img class="thumb" id="pimg" alt="Gambar produk"><div><label for="pfile">Gambar produk</label><input type="file" id="pfile" accept="image/*"><p class="note">Hanya untuk pratinjau dan dibaca Claude saat membuat ide. Lampirkan gambar yang sama di generator video kamu.</p></div></div>
+    <p class="note">Deskripsi diambil otomatis saat link ditempel (hanya jika kolom ini kosong). Kalau Tokopedia memblokir, tempel manual atau buat draf dari nama produk.</p><button id="draft" class="hide" style="margin-top:8px">Buat draf deskripsi dari nama produk</button></div>
+    <div class="up"><img class="thumb" id="pimg" alt="Gambar produk"><div><label for="pfile">Gambar produk</label><input type="file" id="pfile" accept="image/*"><p class="note">Hanya untuk pratinjau. Lampirkan gambar yang sama di generator video kamu.</p></div></div>
   </div></div>
 
   <div class="card"><h2>Hook dan CTA</h2><div class="g1">
@@ -190,9 +190,9 @@ function copy(txt){const done=ok=>{$("msg").textContent=ok?"Tersalin.":"Gagal me
 function fromLink(){try{const u=new URL(st.g.link.trim());if(!/tokopedia/.test(u.hostname))return;const slug=u.pathname.split("/").filter(Boolean)[1];if(!slug)return;const name=decodeURIComponent(slug).replace(/-/g," ").replace(/\s+/g," ").trim();st.g.produk=name;$("k-g.produk").value=name;$("linkmsg").textContent="Nama produk diambil dari link: "+name}catch(_){}}
 $("draft").addEventListener("click",async()=>{if(!sample)return;const b=$("draft");b.disabled=true;$("linkmsg").textContent="Claude sedang menulis draf...";try{const t=await sample(`Tulis deskripsi produk singkat (maksimal 80 kata, bahasa Indonesia) untuk produk "${st.g.produk||"-"}" berdasarkan nama produknya saja. Jangan mengarang spesifikasi yang tidak bisa disimpulkan dari nama. Balas hanya deskripsinya.`);st.g.desk="[Draf dari Claude, bandingkan dengan deskripsi asli] "+String(t.text||"").trim();$("k-g.desk").value=st.g.desk;$("linkmsg").textContent="Draf dibuat. Periksa dengan halaman Tokopedia."}catch(_){$("linkmsg").textContent="Draf belum bisa dibuat."}b.disabled=false});
 let lastScraped="";
-async function scrapeDesc(force){const link=(st.g.link||"").trim();if(!link){$("linkmsg").textContent="Tempel link Tokopedia dulu.";return}if(!force&&link===lastScraped)return;lastScraped=link;const sb=$("scrapebtn");sb.disabled=true;const m=$("linkmsg");m.textContent="Mengambil deskripsi dari Tokopedia...";
+async function scrapeDesc(force){const link=(st.g.link||"").trim();if(!link){$("linkmsg").textContent="Tempel link Tokopedia dulu.";return}if(!force&&(link===lastScraped||(st.g.desk||"").trim()))return;lastScraped=link;const sb=$("scrapebtn");sb.disabled=true;const m=$("linkmsg");m.textContent="Mengambil deskripsi dari Tokopedia...";
  try{const r=await fetch("/api/scrape?url="+encodeURIComponent(link));const d=await r.json();
-  if(d.description){st.g.desk=d.description+(d.price?"\nHarga: Rp"+Number(d.price).toLocaleString("id-ID"):"");$("k-g.desk").value=st.g.desk;m.textContent="Deskripsi diambil otomatis dari Tokopedia.";renderOut()}
+  if(d.description){st.g.desk=d.description+(Number(d.price)?"\nHarga: Rp"+Number(d.price).toLocaleString("id-ID"):"");$("k-g.desk").value=st.g.desk;m.textContent="Deskripsi diambil otomatis dari Tokopedia.";renderOut()}
   else m.textContent=d.error||"Deskripsi tidak ditemukan. Tempel manual."}
  catch(_){m.textContent="Deskripsi belum bisa diambil otomatis di sini. Tempel manual."}sb.disabled=false}
 $("k-g.link").addEventListener("paste",()=>setTimeout(()=>{fromLink();scrapeDesc()},60));
@@ -204,7 +204,7 @@ function apiSample(){const pw=()=>{try{return localStorage.getItem("sb_pw")||""}
  const call=async(q,retry)=>{const r=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json","x-app-password":pw()},body:JSON.stringify({prompt:q})});
   if(r.status===401&&!retry){const p=window.prompt("Kata sandi aplikasi:");if(p){try{localStorage.setItem("sb_pw",p)}catch(_){}return call(q,true)}}
   const d=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===429?"rate_limited":"error",message:d.error||"Gagal"};return{text:d.text||""}};
- const f=q=>call(q);f.json=async q=>JSON.parse((await call(q)).text.replace(/```json|```/g,"").trim());f.limits=async()=>({images:false});return f}
+ const f=q=>call(q);f.json=async q=>{const t=(await call(q)).text;return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))};f.limits=async()=>({images:false});return f}
 async function initSample(){try{if(window.claude&&claude.use)sample=await claude.use("sample")}catch(_){}
  if(!sample){try{const r=await fetch("/api/ai");const d=await r.json();if(d&&d.ready)sample=apiSample()}catch(_){}}
  if(sample){$("gen").classList.remove("hide");$("draft").classList.remove("hide")}}

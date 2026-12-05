@@ -1,6 +1,6 @@
 # Storyboard & Prompt Video Affiliate
 
-File: index.html, api/scrape.js, api/ai.js, package.json
+File: index.html, package.json, api/scrape.js, api/ai.js (dua file ini WAJIB di dalam folder api/)
 
 ## Deploy di Vercel
 1. Taruh semua file di bagian paling atas repository GitHub (bukan di dalam folder).
@@ -17,6 +17,6 @@ File: index.html, api/scrape.js, api/ai.js, package.json
 - Proyek tersimpan otomatis di browser, Ekspor .txt, Reset proyek
 
 ## Masalah umum
-- 404: index.html harus ada di root repository dan Output Directory kosong.
+- 404: index.html harus ada di root repository dan Output Directory kosong. Untuk /api/ai dan /api/scrape, file harus ada di folder api/.
 - Tombol AI tidak muncul: ANTHROPIC_API_KEY belum diatur atau belum redeploy.
 - Deskripsi tidak terambil: Tokopedia memblokir server, tempel manual.
