@@ -41,10 +41,10 @@ button:hover{border-color:var(--acc2)}button:disabled{opacity:.5;cursor:wait}
 .out{white-space:pre-wrap;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:280px;overflow:auto}
 .row{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:8px;flex-wrap:wrap}.row h2{margin:0}
 .cnt{display:flex;align-items:center;gap:8px}.cnt label{margin:0;white-space:nowrap}.cnt select{width:auto}
-[data-ov="off"] .n-ov,[data-sfx="off"] .n-sfx,[data-vo="off"] .n-vo,[data-bg="ai"] .n-bgimg,[data-bg="img"] .n-bgai,.hide{display:none}
+[data-sc="top"] .n-bw,[data-ov="off"] .n-ov,[data-sfx="off"] .n-sfx,[data-vo="off"] .n-vo,[data-bg="ai"] .n-bgimg,[data-bg="img"] .n-bgai,.hide{display:none}
 </style>
 </head>
-<body data-ov="off" data-sfx="on" data-vo="off" data-bg="ai">
+<body data-ov="off" data-sfx="on" data-vo="off" data-bg="ai" data-sc="top">
 <div class="wrap">
 <main>
   <h1>Storyboard & prompt video affiliate</h1>
@@ -53,6 +53,7 @@ button:hover{border-color:var(--acc2)}button:disabled{opacity:.5;cursor:wait}
 
   <div class="card"><h2>Produk</h2><div class="g1">
     <div><label for="k-g.produk">Nama / jenis produk (opsional, otomatis ikut gambar)</label><input id="k-g.produk" data-k="g.produk" placeholder="Kosongkan jika sudah lampirkan gambar produk"></div>
+    <div class="g2"><div><label for="k-g.scope">Isi produk yang direview</label><select id="k-g.scope" data-k="g.scope"><option value="top">Atasan saja</option><option value="both">Atasan + bawahan</option></select></div><div class="n-bw"><label for="k-g.bawah">Nama / jenis bawahan (opsional)</label><input id="k-g.bawah" data-k="g.bawah" placeholder="Kosongkan jika sudah ada di gambar"></div></div>
     <div class="up"><img class="thumb" id="pimg" alt="Gambar produk"><div><label for="pfile">Gambar produk</label><input type="file" id="pfile" accept="image/*"><p class="note">Prompt otomatis memakai produk dari gambar ini. Lampirkan gambar yang sama di generator video kamu.</p></div></div>
     <div class="tg" style="margin:0"><label><input type="checkbox" data-k="opt.lock"> Kunci detail produk (warna, print, bentuk, label tidak boleh berubah)</label></div>
   </div></div>
@@ -125,7 +126,7 @@ const PRESETS={
  s:[{dur:3,angle:"Close-up",move:"slow push-in",aksi:"Fingers stretch and release the fabric to show softness and elasticity",suasana:"tactile, clean"},
     {dur:3,angle:"Close-up",move:"static camera",aksi:"Hand flips the neck label to show size and material tag",suasana:"clear and readable"},
     {dur:4,angle:"Flat lay overhead",move:"static camera",aksi:"Hands lay the shirt flat and smooth out the front print",suasana:"tidy, bright, product centered"}]},
-"Mix & match setelan":{g:{produk:"Kids matching outfit: top, pants and cap",latar:"fabric backdrop",warna:"clean white",tangan:"two female hands, natural nails, no jewelry",cahaya:"even soft light, no harsh shadows",negatif:NEG},sfx:"light fabric placement sounds",
+"Mix & match setelan":{g:{produk:"Kids matching outfit: top, pants and cap",scope:"both",latar:"fabric backdrop",warna:"clean white",tangan:"two female hands, natural nails, no jewelry",cahaya:"even soft light, no harsh shadows",negatif:NEG},sfx:"light fabric placement sounds",
  s:[{dur:3,angle:"Flat lay overhead",move:"static camera",aksi:"Hands place the top on the backdrop",suasana:"clean flat lay"},
     {dur:3,angle:"Flat lay overhead",move:"static camera",aksi:"Hands add the pants below the top, then the cap",suasana:"neat arrangement, matching colors"},
     {dur:4,angle:"Medium shot",move:"slow pull-out",aksi:"Camera reveals the full outfit set arranged together",suasana:"complete look, satisfying finish"}]},
@@ -136,22 +137,31 @@ const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 const opt=(a,v)=>a.map(o=>`<option${o===v?" selected":""}>${esc(o)}</option>`).join("");
 const optKV=a=>a.map(([l,v])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("");
 const clone=o=>JSON.parse(JSON.stringify(o));
-let st={g:{bgMode:"ai",warna:""},opt:{ov:false,sfx:true,vo:false,lock:true,ovs:OVS[0][1],ovp:OVP[2][1]},hook:"",cta:"",caption:"",tags:[],sfx:"",s:[]};
+let st={g:{bgMode:"ai",warna:"",scope:"top",bawah:""},opt:{ov:false,sfx:true,vo:false,lock:true,ovs:OVS[0][1],ovp:OVP[2][1]},hook:"",cta:"",caption:"",tags:[],sfx:"",s:[]};
 let pimg=null,bimg=null;
-function applyPreset(k){const p=clone(PRESETS[k]);st.g={...st.g,...p.g};if(pimg)st.g.produk="";st.s=p.s.map(s=>({...s,ov:"",vo:""}));st.sfx=p.sfx;fill()}
+function applyPreset(k){const p=clone(PRESETS[k]);st.g={...st.g,...p.g};if(pimg)st.g.produk="";st.s=p.s.map(s=>({...s,ov:"",vo:""}));st.sfx=p.sfx;if(!p.g.scope&&st.g.scope==="both")addBottom();fill()}
 const get=(p)=>p.split(".").reduce((o,k)=>o?.[k],st);
 const set=(p,v)=>{const a=p.split(".");const l=a.pop();a.reduce((o,k)=>o[k],st)[l]=v};
 function fill(){if(!st.hook)st.hook=HOOKS[0];if(!st.cta)st.cta=CTAS[0];
  document.querySelectorAll("[data-k]").forEach(el=>{const v=get(el.dataset.k);if(el.type==="checkbox")el.checked=!!v;else el.value=v??""});
  document.querySelectorAll('input[name=bg]').forEach(r=>r.checked=r.value===st.g.bgMode);sync();renderShots();renderOut()}
-function sync(){const b=document.body.dataset;b.ov=st.opt.ov?"on":"off";b.sfx=st.opt.sfx?"on":"off";b.vo=st.opt.vo?"on":"off";b.bg=st.g.bgMode}
+function sync(){const b=document.body.dataset;b.ov=st.opt.ov?"on":"off";b.sfx=st.opt.sfx?"on":"off";b.vo=st.opt.vo?"on":"off";b.bg=st.g.bgMode;b.sc=st.g.scope||"top"}
+function addBottom(){const d=st.s[Math.max(st.s.length-2,0)]?.dur||2;const mk=(angle,move,aksi,suasana)=>({dur:d,angle,move,aksi,suasana,ov:"",vo:"",bw:true});
+ const b=[mk("Top-down POV","static camera","Hands lay the bottom garment flat on the surface, front facing up, full length visible","neat, product fully visible"),
+  mk("Close-up","slow push-in","Fingers touch the waistband and fabric of the bottom garment to show the material and stitching","tactile, clear stitching"),
+  mk("Close-up","static camera","Hands show the pockets, hem and size label of the bottom garment","clean, readable label"),
+  mk("Medium shot","slow pull-out","Hands place the top and the bottom garment side by side to show the complete set","complete look, satisfying finish")].slice(0,Math.max(0,20-st.s.length));
+ st.s.splice(st.s.length>1?st.s.length-1:st.s.length,0,...b)}
+function applyScope(){const has=st.s.some(s=>s.bw);if(st.g.scope==="both"&&!has)addBottom();else if(st.g.scope!=="both"&&has)st.s=st.s.filter(s=>!s.bw);renderShots();renderOut()}
+function scopeText(){if(st.g.scope!=="both")return"Review scope: the top garment only; do not show, mention or invent any bottom garment. ";
+ return"Review scope: review both the top and the bottom"+(st.g.bawah?" ("+st.g.bawah+")":"")+". Give the bottom its own close-ups (waistband, fabric, stitching, pockets, hem, size label) and end by showing both items together; the bottom must match the attached photo or description exactly. "}
 function setCount(n){const s=st.s;n=Math.max(1,Math.min(20,n|0));
  while(s.length<n){const b=s[Math.max(s.length-2,0)]||s[0];const c={dur:b.dur,angle:b.angle,move:b.move,aksi:"",suasana:"",ov:"",vo:""};if(s.length>1)s.splice(s.length-1,0,c);else s.push(c)}
  while(s.length>n)s.splice(s.length>2?s.length-2:s.length-1,1);
  renderShots();renderOut()}
 function renderShots(){const n=st.s.length;$("cnt").value=String(n);
  $("shots").innerHTML=st.s.map((s,i)=>{const role=i===0?"Hook":i===n-1&&n>1?"CTA":"";const dflt=i===0?st.hook:role==="CTA"?st.cta:"";
- return `<div class="card shot${role?"":" mid"}"><div class="shothead"><b>Scene ${i+1}<span class="badge">${role}</span></b>
+ return `<div class="card shot${role?"":" mid"}"><div class="shothead"><b>Scene ${i+1}<span class="badge">${role}${s.bw?(role?" · ":"")+"Bawahan":""}</span></b>
  <div class="tools"><button data-a="up" data-i="${i}" aria-label="Naikkan">↑</button><button data-a="dn" data-i="${i}" aria-label="Turunkan">↓</button><button data-a="dup" data-i="${i}">Duplikat</button><button data-a="del" data-i="${i}">Hapus</button></div></div>
  <div class="g2"><div><label>Durasi (detik)</label><input type="number" min="1" max="30" data-i="${i}" data-f="dur" value="${s.dur}"></div>
  <div><label>Sudut kamera</label><select data-i="${i}" data-f="angle">${opt(ANGLES,s.angle)}</select></div>
@@ -162,7 +172,7 @@ function renderShots(){const n=st.s.length;$("cnt").value=String(n);
  <div class="n-vo"><label>Voice over</label><input data-i="${i}" data-f="vo" value="${esc(s.vo)}" placeholder="${esc(dflt)}"></div></div></div>`}).join("")}
 function timeline(){let t=0;const n=st.s.length;return st.s.map((s,i)=>{const a=t;t+=Number(s.dur)||0;const d=i===0?st.hook:(i===n-1&&n>1?st.cta:"");return{...s,a,b:t,role:i===0?"Hook":(i===n-1&&n>1?"CTA":""),ovT:st.opt.ov?(s.ov||d):"",voT:st.opt.vo?(s.vo||d):""}})}
 function bgText(){return st.g.bgMode==="img"?"use the attached background image as the backdrop, keep it unchanged":(((st.g.warna?st.g.warna+" ":"")+(st.g.latar||"")).trim()||"-")}
-function ctx(total){const g=st.g;return `Vertical 9:16 video, ${total} seconds, TikTok affiliate product video. Product: ${pimg?"the exact product shown in the attached product photo"+(g.produk?" ("+g.produk+")":"")+", match it exactly; adapt the actions to this product type":(g.produk||"(isi produk atau lampirkan gambar)")}. Background: ${bgText()}. Talent: ${g.tangan||"-"}. Lighting: ${g.cahaya||"-"}.${st.opt.lock?" "+LOCK:""}`}
+function ctx(total){const g=st.g;return `Vertical 9:16 video, ${total} seconds, TikTok affiliate product video. Product: ${pimg?"the exact product shown in the attached product photo"+(g.produk?" ("+g.produk+")":"")+", match it exactly; adapt the actions to this product type":(g.produk||"(isi produk atau lampirkan gambar)")}. Background: ${bgText()}. Talent: ${g.tangan||"-"}. Lighting: ${g.cahaya||"-"}. ${scopeText()}${st.opt.lock?LOCK:""}`}
 function shotLine(s,withTime){let x=(withTime?`${s.a}-${s.b}s${s.role&&st.opt.ov?" ["+s.role+"]":""}: `:"")+`${s.angle}, ${s.move}. ${s.aksi||"(isi aksi)"}${s.suasana?". Mood: "+s.suasana:""}.`;
  if(s.ovT)x+=` On-screen text (${st.opt.ovs}, ${st.opt.ovp}, inside safe area): "${s.ovT}".`;
  if(s.voT)x+=` Voice over (Indonesian, friendly female): "${s.voT}".`;return x}
@@ -177,7 +187,7 @@ function renderOut(){save();renderIdeas();const tl=timeline(),total=tl.length?tl
  $("all").textContent=`${ctx(total)}\n\nShot list:\n${tl.map(s=>shotLine(s,true)).join("\n")}\n\n${st.opt.vo&&vo?`Voice over script (Indonesian): ${vo}\n\n`:""}${st.opt.sfx&&st.sfx?`Sound for the whole video: ${st.sfx}.\n\n`:""}Avoid: ${g.negatif||"-"}${st.opt.lock?", product color change, altered print or design, missing or added product details":""}.`;
  $("cap").textContent=autoCap()}
 document.addEventListener("input",e=>{const t=e.target;
- if(t.dataset.k){set(t.dataset.k,t.type==="checkbox"?t.checked:t.value);if(t.type==="checkbox")sync();if(t.dataset.k==="hook"||t.dataset.k==="cta")renderShots();renderOut()}
+ if(t.dataset.k){set(t.dataset.k,t.type==="checkbox"?t.checked:t.value);if(t.type==="checkbox")sync();if(t.dataset.k==="hook"||t.dataset.k==="cta")renderShots();if(t.dataset.k==="g.scope"){sync();applyScope();return}renderOut()}
  else if(t.dataset.f){const s=st.s[+t.dataset.i];s[t.dataset.f]=t.dataset.f==="dur"?Math.max(1,Number(t.value)||1):t.value;renderOut()}});
 document.addEventListener("change",e=>{const t=e.target;if(t.name==="bg"){st.g.bgMode=t.value;sync()}
  if(t.id==="cnt"){setCount(+t.value);return}
@@ -204,7 +214,7 @@ function save(){try{localStorage.setItem("sb_v2",JSON.stringify(st))}catch(_){}}
 function restore(){try{const j=localStorage.getItem("sb_v2");if(j){const o=JSON.parse(j);if(o&&Array.isArray(o.s)&&o.s.length){st={...st,...o,opt:{...st.opt,...o.opt},g:{...st.g,...o.g}};fill();return}}}catch(_){}applyPreset("Unboxing baju anak")}
 $("exp").addEventListener("click",()=>{const t=["PRODUK: "+(st.g.produk||"-"),"HOOK: "+(st.hook||"-"),"CTA: "+(st.cta||"-"),"","== PROMPT GABUNGAN ==",$("all").textContent,"","== CAPTION DAN HASHTAG ==",$("cap").textContent].join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download="video-affiliate.txt";document.body.appendChild(a);a.click();a.remove()});
-$("rst").addEventListener("click",()=>{if(!window.confirm("Hapus semua isian dan mulai dari template?"))return;try{localStorage.removeItem("sb_v2")}catch(_){}st.hook="";st.cta="";st.caption="";st.tags=[];st.g={bgMode:"ai",warna:""};applyPreset("Unboxing baju anak")});
+$("rst").addEventListener("click",()=>{if(!window.confirm("Hapus semua isian dan mulai dari template?"))return;try{localStorage.removeItem("sb_v2")}catch(_){}st.hook="";st.cta="";st.caption="";st.tags=[];st.g={bgMode:"ai",warna:"",scope:"top",bawah:""};applyPreset("Unboxing baju anak")});
 restore();
 </script>
 </body>
