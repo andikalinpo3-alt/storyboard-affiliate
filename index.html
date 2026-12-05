@@ -37,14 +37,9 @@ button:hover{border-color:var(--acc2)}button:disabled{opacity:.5;cursor:wait}
 .tg{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:10px}.tg label{display:flex;gap:6px;align-items:center;color:var(--ink);margin:0}
 .thumb{width:84px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:none}
 .up{display:flex;gap:12px;align-items:flex-start}
-.strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
-.frame{flex:0 0 112px;aspect-ratio:9/16;border-radius:10px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card),var(--bg));padding:8px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;line-height:1.3;overflow:hidden}
-.frame .t{font-weight:800;color:var(--acc)}.frame .a{color:var(--acc2);font-weight:600}.frame .x{color:var(--mut)}
 .tot{color:var(--mut);font-size:13px;margin:0 0 10px}
 .out{white-space:pre-wrap;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:280px;overflow:auto}
 .row{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:8px}.row h2{margin:0}
-.tag{display:inline-flex;gap:4px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 10px;font-size:13px}
-.tag button{border:0;background:none;padding:0 6px;color:var(--mut)}
 [data-ov="off"] .n-ov,[data-sfx="off"] .n-sfx,[data-vo="off"] .n-vo,[data-bg="ai"] .n-bgimg,[data-bg="img"] .n-bgai,.hide{display:none}
 </style>
 </head>
@@ -57,15 +52,16 @@ button:hover{border-color:var(--acc2)}button:disabled{opacity:.5;cursor:wait}
 
   <div class="card"><h2>Produk</h2><div class="g1">
     <div><label for="k-g.produk">Nama / jenis produk</label><input id="k-g.produk" data-k="g.produk"></div>
-    <div><label for="k-g.link">Link Tokopedia</label><input id="k-g.link" data-k="g.link" placeholder="https://www.tokopedia.com/..."><button id="scrapebtn" style="margin-top:8px">Ambil deskripsi dari Tokopedia</button><p class="note" id="linkmsg" role="status"></p></div>
-    <div><label for="k-g.desk">Deskripsi produk</label><textarea id="k-g.desk" data-k="g.desk" rows="4" placeholder="Tempel deskripsi dari halaman Tokopedia"></textarea>
-    <p class="note">Deskripsi diambil otomatis saat link ditempel (hanya jika kolom ini kosong). Kalau Tokopedia memblokir, tempel manual atau buat draf dari nama produk.</p><button id="draft" class="hide" style="margin-top:8px">Buat draf deskripsi dari nama produk</button></div>
+    <div><label for="k-g.link">Link Tokopedia</label><input id="k-g.link" data-k="g.link" placeholder="https://www.tokopedia.com/..."><p class="note" id="linkmsg" role="status"></p></div>
+    <div><label for="k-g.desk">Deskripsi produk</label><textarea id="k-g.desk" data-k="g.desk" rows="4" placeholder="Tempel deskripsi produk"></textarea>
+    <p class="note">Tempel deskripsi dari halaman Tokopedia, atau buat draf dari nama produk.</p><button id="draft" style="margin-top:8px">Buat draf deskripsi dari nama produk</button></div>
     <div class="up"><img class="thumb" id="pimg" alt="Gambar produk"><div><label for="pfile">Gambar produk</label><input type="file" id="pfile" accept="image/*"><p class="note">Hanya untuk pratinjau. Lampirkan gambar yang sama di generator video kamu.</p></div></div>
   </div></div>
 
   <div class="card"><h2>Hook dan CTA</h2><div class="g1">
     <div class="g2"><div><label for="k-hookStyle">Gaya hook</label><select id="k-hookStyle" data-k="hookStyle"></select></div><div><label for="k-ctaStyle">Gaya CTA</label><select id="k-ctaStyle" data-k="ctaStyle"></select></div></div>
-    <div><button class="pri hide" id="gen">Buat ide hook, CTA, caption dengan Claude</button><p class="note" id="genmsg" role="status"></p></div>
+    <div><label for="gkey">Kunci API Gemini (disimpan hanya di browser ini)</label><input type="password" id="gkey" autocomplete="off" placeholder="AIza..."><p class="note">Ambil gratis di aistudio.google.com/apikey. Tidak ikut tersimpan di server.</p></div>
+    <div><button class="pri" id="gen">Buat ide hook, CTA, caption, hashtag dengan Gemini</button><p class="note" id="genmsg" role="status"></p></div>
     <div><label>Ide hook (klik untuk dipakai)</label><div class="chips" id="hooks"></div></div>
     <div><label for="k-hook">Hook (3 detik pertama)</label><input id="k-hook" data-k="hook" placeholder="Orang tua wajib tahu sebelum beli baju anak ini"></div>
     <div><label>Ide CTA (klik untuk dipakai)</label><div class="chips" id="ctas"></div></div>
@@ -89,17 +85,12 @@ button:hover{border-color:var(--acc2)}button:disabled{opacity:.5;cursor:wait}
   <div class="row"><h2>Shot</h2><button class="pri" id="add">Tambah shot</button></div>
   <div id="shots"></div>
 
-  <div class="card"><h2>Caption dan hashtag</h2><div class="g1">
-    <div><label for="k-caption">Caption (<span id="capc">0</span> karakter, ideal di bawah 150)</label><textarea id="k-caption" data-k="caption" rows="3" placeholder="Caption singkat yang mengajak beli"></textarea></div>
-    <div><label for="tagin">Hashtag (maksimal 5) <span id="tagc">0/5</span></label><input id="tagin" placeholder="Ketik lalu tekan Enter"><div class="chips" id="tags" style="margin-top:8px"></div></div>
-  </div></div>
 </main>
 
 <aside class="right">
   <div class="row"><button id="exp" class="pri">Ekspor semua (.txt)</button><button id="rst">Reset proyek</button></div>
-  <div class="card"><h2>Storyboard</h2><p class="tot" id="tot"></p><div class="strip" id="strip"></div></div>
-  <div class="card"><div class="row"><h2>Prompt gabungan</h2><button class="pri" data-copy="all">Salin</button></div><div class="out" id="all"></div></div>
-  <div class="card"><div class="row"><h2>Prompt per shot</h2><button data-copy="per">Salin semua</button></div><div class="out" id="per"></div></div>
+  <p class="tot" id="tot"></p>
+  <div class="card"><div class="row"><h2>Prompt video</h2><button class="pri" data-copy="all">Salin</button></div><div class="out" id="all"></div></div>
   <div class="card"><div class="row"><h2>Caption dan hashtag</h2><button data-copy="cap">Salin</button></div><div class="out" id="cap"></div></div>
   <p class="sub" id="msg" role="status" style="margin:0"></p>
 </aside>
@@ -107,8 +98,8 @@ button:hover{border-color:var(--acc2)}button:disabled{opacity:.5;cursor:wait}
 <script>
 const ANGLES=["Top-down POV","Close-up","Medium shot","Eye-level","Over-the-shoulder","Flat lay overhead"];
 const MOVES=["static camera","slow push-in","slow pull-out","slight handheld","smooth pan"];
-const HOOKS=["Auto (rekomendasi Claude)","Pertanyaan yang bikin penasaran","Masalah yang dialami orang tua","Kejutan / hasil mengejutkan","Harga atau promo","Bukti sosial (banyak yang beli)"];
-const CTAS=["Auto (rekomendasi Claude)","Urgensi stok terbatas","Promo / voucher / gratis ongkir","Bukti sosial (sudah banyak yang beli)","Ajakan langsung ke keranjang kuning"];
+const HOOKS=["Auto (rekomendasi Gemini)","Pertanyaan yang bikin penasaran","Masalah yang dialami orang tua","Kejutan / hasil mengejutkan","Harga atau promo","Bukti sosial (banyak yang beli)"];
+const CTAS=["Auto (rekomendasi Gemini)","Urgensi stok terbatas","Promo / voucher / gratis ongkir","Bukti sosial (sudah banyak yang beli)","Ajakan langsung ke keranjang kuning"];
 const NEG="text overlays burned into the video, watermark, extra fingers, distorted logo, product changing shape";
 const PRESETS={
 "Unboxing baju anak":{g:{produk:"Kids outfit set (top and bottom) in sealed clear plastic bag",latar:"dark grey carpet",tangan:"two female hands, natural nails, no jewelry",cahaya:"soft natural daylight, clean and bright",negatif:NEG},sfx:"plastic rustling, fabric rub, soft pop",
@@ -135,7 +126,7 @@ function applyPreset(k){const p=clone(PRESETS[k]);st.g={...st.g,...p.g};st.s=p.s
 const get=(p)=>p.split(".").reduce((o,k)=>o?.[k],st);
 const set=(p,v)=>{const a=p.split(".");const l=a.pop();a.reduce((o,k)=>o[k],st)[l]=v};
 function fill(){document.querySelectorAll("[data-k]").forEach(el=>{const v=get(el.dataset.k);if(el.type==="checkbox")el.checked=!!v;else el.value=v??""});
- document.querySelectorAll('input[name=bg]').forEach(r=>r.checked=r.value===st.g.bgMode);sync();renderShots();renderIdeas();renderTags();renderOut()}
+ document.querySelectorAll('input[name=bg]').forEach(r=>r.checked=r.value===st.g.bgMode);sync();renderShots();renderIdeas();renderOut()}
 function sync(){const b=document.body.dataset;b.ov=st.opt.ov?"on":"off";b.sfx=st.opt.sfx?"on":"off";b.vo=st.opt.vo?"on":"off";b.bg=st.g.bgMode}
 function renderShots(){const n=st.s.length;
  $("shots").innerHTML=st.s.map((s,i)=>{const role=i===0?"Hook":i===n-1&&n>1?"CTA":"";const dflt=i===0?st.hook:role==="CTA"?st.cta:"";
@@ -150,7 +141,6 @@ function renderShots(){const n=st.s.length;
  <div class="n-vo"><label>Voice over</label><input data-i="${i}" data-f="vo" value="${esc(s.vo)}" placeholder="${esc(dflt)}"></div></div></div>`}).join("")}
 function chip(t,k,i){return `<button class="idea" data-idea="${k}" data-i="${i}">${esc(t)}</button>`}
 function renderIdeas(){$("hooks").innerHTML=st.hooks.map((t,i)=>chip(t,"hook",i)).join("")||'<span class="note">Belum ada ide.</span>';$("ctas").innerHTML=st.ctas.map((t,i)=>chip(t,"cta",i)).join("")||'<span class="note">Belum ada ide.</span>'}
-function renderTags(){$("tags").innerHTML=st.tags.map((t,i)=>`<span class="tag">#${esc(t)}<button data-tag="${i}" aria-label="Hapus ${esc(t)}">×</button></span>`).join("");$("tagc").textContent=st.tags.length+"/5"}
 function timeline(){let t=0;const n=st.s.length;return st.s.map((s,i)=>{const a=t;t+=Number(s.dur)||0;const d=i===0?st.hook:(i===n-1&&n>1?st.cta:"");return{...s,a,b:t,role:i===0?"Hook":(i===n-1&&n>1?"CTA":""),ovT:st.opt.ov?(s.ov||d):"",voT:st.opt.vo?(s.vo||d):""}})}
 function bgText(){return st.g.bgMode==="img"?"use the attached background image as the backdrop, keep it unchanged":(st.g.latar||"-")}
 function ctx(total){const g=st.g;return `Vertical 9:16 video, ${total} seconds, TikTok affiliate product video. Product: ${g.produk||"(isi produk)"}${pimg?" (match the attached product photo exactly)":""}. Background: ${bgText()}. Talent: ${g.tangan||"-"}. Lighting: ${g.cahaya||"-"}.`}
@@ -158,13 +148,16 @@ function shotLine(s,withTime){let x=(withTime?`${s.a}-${s.b}s${s.role?" ["+s.rol
  if(s.ovT)x+=` On-screen text (clean bold sans-serif, safe area): "${s.ovT}".`;
  if(st.opt.sfx&&st.sfx)x+=` Sound: ${st.sfx}.`;
  if(s.voT)x+=` Voice over (Indonesian, friendly female): "${s.voT}".`;return x}
-function renderOut(){save();$("capc").textContent=(st.caption||"").length;const tl=timeline(),total=tl.length?tl[tl.length-1].b:0,g=st.g;
+function autoCap(){const c=st.caption||[st.hook,st.cta].filter(Boolean).join(" ").slice(0,150);
+ if(!c)return"(isi hook dan CTA dulu, caption dan hashtag terisi otomatis)";
+ const w=(st.g.produk||"").toLowerCase().replace(/[^a-z0-9 ]/g,"").split(" ").filter(x=>x.length>2).slice(0,2).join("");
+ const t=st.tags.length?st.tags:[w,"racuntiktok","tiktokshop","fyp"].filter(Boolean).slice(0,5);
+ return c+"\n\n"+t.map(x=>"#"+x).join(" ")}
+function renderOut(){save();const tl=timeline(),total=tl.length?tl[tl.length-1].b:0,g=st.g;
  $("tot").textContent=`${tl.length} shot, total ${total} detik, rasio 9:16`;
- $("strip").innerHTML=tl.map((s,i)=>`<div class="frame"><div><div class="t">${i+1} · ${s.a}-${s.b}s${s.role?" · "+s.role:""}</div><div class="a">${esc(s.angle)}</div></div><div class="x">${esc(s.ovT||(s.aksi||"").slice(0,60))}</div></div>`).join("");
  const vo=tl.filter(s=>s.voT).map(s=>s.voT).join(" ");
  $("all").textContent=`${ctx(total)}\n\nShot list:\n${tl.map(s=>shotLine(s,true)).join("\n")}\n\n${st.opt.vo&&vo?`Voice over script (Indonesian): ${vo}\n\n`:""}Avoid: ${g.negatif||"-"}.`;
- $("per").textContent=tl.map((s,i)=>`[Shot ${i+1}${s.role?" - "+s.role:""}]\n${ctx(s.dur).replace(/video, \d+ seconds/,"clip, "+s.dur+" seconds")}\n${shotLine(s,false)}\nAvoid: ${g.negatif||"-"}.`).join("\n\n");
- $("cap").textContent=(st.caption||"(caption kosong)")+(st.tags.length?"\n\n"+st.tags.map(t=>"#"+t).join(" "):"")}
+ $("cap").textContent=autoCap()}
 document.addEventListener("input",e=>{const t=e.target;
  if(t.dataset.k){set(t.dataset.k,t.type==="checkbox"?t.checked:t.value);if(t.type==="checkbox")sync();if(t.dataset.k==="hook"||t.dataset.k==="cta")renderShots();if(t.dataset.k==="g.link")fromLink();renderOut()}
  else if(t.dataset.f){const s=st.s[+t.dataset.i];s[t.dataset.f]=t.dataset.f==="dur"?Math.max(1,Number(t.value)||1):t.value;renderOut()}});
@@ -173,12 +166,10 @@ document.addEventListener("change",e=>{const t=e.target;if(t.name==="bg"){st.g.b
 function readImg(file,img,cb){if(!file)return;const r=new FileReader();r.onload=()=>{img.src=r.result;img.style.display="block";cb({blob:file})};r.readAsDataURL(file)}
 $("pfile").addEventListener("change",e=>readImg(e.target.files[0],$("pimg"),v=>{pimg=v;renderOut()}));
 $("bfile").addEventListener("change",e=>readImg(e.target.files[0],$("bimg"),v=>{bimg=v;renderOut()}));
-$("tagin").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();const v=e.target.value.replace(/[#\s,]/g,"");if(v&&st.tags.length<5&&!st.tags.includes(v))st.tags.push(v);e.target.value="";renderTags();renderOut()}});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.p){applyPreset(b.dataset.p);return}
  if(b.id==="add"){st.s.push({dur:3,angle:"Top-down POV",move:"static camera",aksi:"",suasana:"",ov:"",vo:""});renderShots();renderOut();return}
  if(b.dataset.idea){const k=b.dataset.idea,v=st[k+"s"][+b.dataset.i];st[k]=v;$("k-"+k).value=v;renderShots();renderOut();return}
- if(b.dataset.tag){st.tags.splice(+b.dataset.tag,1);renderTags();renderOut();return}
  if(b.dataset.a){const i=+b.dataset.i,a=b.dataset.a,s=st.s;
   if(a==="del"&&s.length>1)s.splice(i,1);if(a==="dup")s.splice(i+1,0,{...s[i]});
   if(a==="up"&&i>0)[s[i-1],s[i]]=[s[i],s[i-1]];if(a==="dn"&&i<s.length-1)[s[i+1],s[i]]=[s[i],s[i+1]];
@@ -188,45 +179,37 @@ function copy(txt){const done=ok=>{$("msg").textContent=ok?"Tersalin.":"Gagal me
  const fb=()=>{try{const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();done(ok)}catch(_){done(false)}};
  try{navigator.clipboard.writeText(txt).then(()=>done(true),fb)}catch(_){fb()}}
 function fromLink(){try{const u=new URL(st.g.link.trim());if(!/tokopedia/.test(u.hostname))return;const slug=u.pathname.split("/").filter(Boolean)[1];if(!slug)return;const name=decodeURIComponent(slug).replace(/-/g," ").replace(/\s+/g," ").trim();st.g.produk=name;$("k-g.produk").value=name;$("linkmsg").textContent="Nama produk diambil dari link: "+name}catch(_){}}
-$("draft").addEventListener("click",async()=>{if(!sample)return;const b=$("draft");b.disabled=true;$("linkmsg").textContent="Claude sedang menulis draf...";try{const t=await sample(`Tulis deskripsi produk singkat (maksimal 80 kata, bahasa Indonesia) untuk produk "${st.g.produk||"-"}" berdasarkan nama produknya saja. Jangan mengarang spesifikasi yang tidak bisa disimpulkan dari nama. Balas hanya deskripsinya.`);st.g.desk="[Draf dari Claude, bandingkan dengan deskripsi asli] "+String(t.text||"").trim();$("k-g.desk").value=st.g.desk;$("linkmsg").textContent="Draf dibuat. Periksa dengan halaman Tokopedia."}catch(_){$("linkmsg").textContent="Draf belum bisa dibuat."}b.disabled=false});
-let lastScraped="";
-async function scrapeDesc(force){const link=(st.g.link||"").trim();if(!link){$("linkmsg").textContent="Tempel link Tokopedia dulu.";return}if(!force&&(link===lastScraped||(st.g.desk||"").trim()))return;lastScraped=link;const sb=$("scrapebtn");sb.disabled=true;const m=$("linkmsg");m.textContent="Mengambil deskripsi dari Tokopedia...";
- try{const r=await fetch("/api/scrape?url="+encodeURIComponent(link));const d=await r.json();
-  if(d.description){st.g.desk=d.description+(Number(d.price)?"\nHarga: Rp"+Number(d.price).toLocaleString("id-ID"):"");$("k-g.desk").value=st.g.desk;m.textContent="Deskripsi diambil otomatis dari Tokopedia.";renderOut()}
-  else m.textContent=d.error||"Deskripsi tidak ditemukan. Tempel manual."}
- catch(_){m.textContent="Deskripsi belum bisa diambil otomatis di sini. Tempel manual."}sb.disabled=false}
-$("k-g.link").addEventListener("paste",()=>setTimeout(()=>{fromLink();scrapeDesc()},60));
-$("k-g.link").addEventListener("change",()=>{fromLink();scrapeDesc()});
-$("scrapebtn").addEventListener("click",()=>{fromLink();scrapeDesc(true)});
-// Ide dari Claude
-let sample=null;
-function apiSample(){const pw=()=>{try{return localStorage.getItem("sb_pw")||""}catch(_){return""}};
- const call=async(q,retry)=>{const r=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json","x-app-password":pw()},body:JSON.stringify({prompt:q})});
-  if(r.status===401&&!retry){const p=window.prompt("Kata sandi aplikasi:");if(p){try{localStorage.setItem("sb_pw",p)}catch(_){}return call(q,true)}}
-  const d=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===429?"rate_limited":"error",message:d.error||"Gagal"};return{text:d.text||""}};
+$("draft").addEventListener("click",async()=>{if(!sample)return;const b=$("draft");b.disabled=true;$("linkmsg").textContent="Gemini sedang menulis draf...";try{const t=await sample(`Tulis deskripsi produk singkat (maksimal 80 kata, bahasa Indonesia) untuk produk "${st.g.produk||"-"}" berdasarkan nama produknya saja. Jangan mengarang spesifikasi yang tidak bisa disimpulkan dari nama. Balas hanya deskripsinya.`);st.g.desk="[Draf dari Gemini, bandingkan dengan deskripsi asli] "+String(t.text||"").trim();$("k-g.desk").value=st.g.desk;$("linkmsg").textContent="Draf dibuat. Periksa dengan halaman Tokopedia."}catch(err){$("linkmsg").textContent=err&&(err.code==="nokey"||err.code==="badkey")?err.message:"Draf belum bisa dibuat."}b.disabled=false});
+// Ide dari Gemini
+const gkey=()=>{try{return localStorage.getItem("sb_gkey")||""}catch(_){return""}};
+$("gkey").value=gkey();
+$("gkey").addEventListener("input",e=>{try{localStorage.setItem("sb_gkey",e.target.value.trim())}catch(_){}});
+function apiSample(){
+ const call=async q=>{const k=gkey();if(!k)throw{code:"nokey",message:"Isi kunci API Gemini dulu."};
+  const r=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json","x-gemini-key":k},body:JSON.stringify({prompt:q})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw{code:r.status===429?"rate_limited":r.status===401?"badkey":"error",message:d.error||"Gagal"};return{text:d.text||""}};
  const f=q=>call(q);f.json=async q=>{const t=(await call(q)).text;return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))};f.limits=async()=>({images:false});return f}
-async function initSample(){try{if(window.claude&&claude.use)sample=await claude.use("sample")}catch(_){}
- if(!sample){try{const r=await fetch("/api/ai");const d=await r.json();if(d&&d.ready)sample=apiSample()}catch(_){}}
- if(sample){$("gen").classList.remove("hide");$("draft").classList.remove("hide")}}
-$("gen").addEventListener("click",async()=>{if(!sample)return;const b=$("gen"),m=$("genmsg");b.disabled=true;m.textContent="Claude sedang menulis ide...";
+const sample=apiSample();
+$("gen").addEventListener("click",async()=>{if(!sample)return;const b=$("gen"),m=$("genmsg");b.disabled=true;m.textContent="Gemini sedang menulis ide...";
  const g=st.g;const q=`Kamu copywriter TikTok affiliate Indonesia untuk produk baju anak dan fashion. Produk: ${g.produk||"-"}. Deskripsi: ${(g.desk||"-").slice(0,1500)}. ${st.hookStyle.startsWith("Auto")?"Pilih sendiri gaya hook yang paling efektif untuk produk ini":"Gaya hook: "+st.hookStyle}. ${st.ctaStyle.startsWith("Auto")?"Pilih sendiri gaya CTA yang paling efektif":"Gaya CTA: "+st.ctaStyle}. Tujuan: banyak penonton berhenti scroll dan banyak yang checkout. Balas HANYA JSON tanpa teks lain: {"hooks":[5 kalimat hook bahasa Indonesia santai, maksimal 12 kata, kuat di 3 detik pertama],"ctas":[5 kalimat CTA bahasa Indonesia, maksimal 12 kata, arahkan ke keranjang kuning atau checkout, ada urgensi yang wajar],"caption":"caption maksimal 150 karakter","hashtags":[maksimal 5 hashtag tanpa tanda #],"produk_en":"deskripsi produk satu kalimat dalam bahasa Inggris untuk prompt video","rekomendasi_gaya":"satu kalimat: gaya hook dan gaya CTA yang kamu pilih beserta alasannya"}`;
  try{const o={};if(pimg&&sample.limits){const l=await sample.limits();if(l&&l.images)o.images=[pimg.blob]}
   const r=await sample.json(q,o);
   st.hooks=(r.hooks||[]).map(String).slice(0,5);st.ctas=(r.ctas||[]).map(String).slice(0,5);
-  if(r.caption){st.caption=String(r.caption);$("k-caption").value=st.caption}
-  if(Array.isArray(r.hashtags)){st.tags=r.hashtags.map(t=>String(t).replace(/[#\s]/g,"")).filter(Boolean).slice(0,5);renderTags()}
+  if(r.caption)st.caption=String(r.caption).slice(0,150)
+  if(Array.isArray(r.hashtags)){st.tags=r.hashtags.map(t=>String(t).replace(/[#\s]/g,"")).filter(Boolean).slice(0,5)}
   if(r.produk_en&&!g.produk){g.produk=String(r.produk_en);$("k-g.produk").value=g.produk}
   renderIdeas();renderOut();if(st.hooks[0]){st.hook=st.hooks[0];$("k-hook").value=st.hook}if(st.ctas[0]){st.cta=st.ctas[0];$("k-cta").value=st.cta}renderShots();renderOut();m.textContent=(r.rekomendasi_gaya?"Rekomendasi: "+String(r.rekomendasi_gaya)+" ":"")+"Ide pertama sudah dipakai. Klik ide lain untuk mengganti."}
- catch(err){m.textContent=err&&err.code==="rate_limited"?"Terlalu sering. Coba lagi sebentar lagi.":"Ide belum bisa dibuat. Isi hook dan CTA manual."}
+ catch(err){m.textContent=err&&err.code==="rate_limited"?"Terlalu sering. Coba lagi sebentar lagi.":err&&(err.code==="nokey"||err.code==="badkey")?err.message:"Ide belum bisa dibuat. Isi hook dan CTA manual."}
  b.disabled=false});
 $("k-hookStyle").innerHTML=opt(HOOKS,st.hookStyle);$("k-ctaStyle").innerHTML=opt(CTAS,st.ctaStyle);
 $("presets").innerHTML=Object.keys(PRESETS).map(k=>`<button data-p="${esc(k)}">${esc(k)}</button>`).join("");
 function save(){try{localStorage.setItem("sb_v1",JSON.stringify(st))}catch(_){}}
 function restore(){try{const j=localStorage.getItem("sb_v1");if(j){const o=JSON.parse(j);if(o&&Array.isArray(o.s)&&o.s.length){st={...st,...o};fill();return}}}catch(_){}applyPreset("Unboxing baju anak")}
-$("exp").addEventListener("click",()=>{const t=["PRODUK: "+(st.g.produk||"-"),"HOOK: "+(st.hook||"-"),"CTA: "+(st.cta||"-"),"","== PROMPT GABUNGAN ==",$("all").textContent,"","== PROMPT PER SHOT ==",$("per").textContent,"","== CAPTION DAN HASHTAG ==",$("cap").textContent].join("\n");
+$("exp").addEventListener("click",()=>{const t=["PRODUK: "+(st.g.produk||"-"),"HOOK: "+(st.hook||"-"),"CTA: "+(st.cta||"-"),"","== PROMPT GABUNGAN ==",$("all").textContent,"","== CAPTION DAN HASHTAG ==",$("cap").textContent].join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download="video-affiliate.txt";document.body.appendChild(a);a.click();a.remove()});
 $("rst").addEventListener("click",()=>{if(!window.confirm("Hapus semua isian dan mulai dari template?"))return;try{localStorage.removeItem("sb_v1")}catch(_){}st.hook="";st.cta="";st.caption="";st.tags=[];st.hooks=[];st.ctas=[];st.g={link:"",desk:"",bgMode:"ai"};applyPreset("Unboxing baju anak")});
-restore();initSample();
+restore();
 </script>
 </body>
 </html>

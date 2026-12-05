@@ -1,33 +1,31 @@
 // Vercel Serverless Function: GET /api/ai (status), POST /api/ai {prompt}
-// Environment variables (Vercel > Settings > Environment Variables):
-//   ANTHROPIC_API_KEY  (wajib)  kunci API Anthropic
-//   APP_PASSWORD       (opsional) kata sandi agar orang lain tidak memakai kuota kamu
-//   ANTHROPIC_MODEL    (opsional) default: claude-sonnet-5-5
+// Kunci Gemini milik pengguna dikirim lewat header x-gemini-key. Tidak disimpan di server.
+// Environment variable opsional: GEMINI_MODEL (default gemini-3.8-flash)
 module.exports = async (req, res) => {
-  const key = process.env.ANTHROPIC_API_KEY;
-  const pw = process.env.APP_PASSWORD || "";
-  if (req.method === "GET") return res.status(200).json({ ready: !!key, protected: !!pw });
+  if (req.method === "GET") return res.status(200).json({ ready: true });
   if (req.method !== "POST") return res.status(405).json({ error: "Metode tidak didukung." });
-  if (!key) return res.status(500).json({ error: "ANTHROPIC_API_KEY belum diatur di Vercel." });
-  if (pw && req.headers["x-app-password"] !== pw) return res.status(401).json({ error: "Kata sandi salah." });
+  const key = String(req.headers["x-gemini-key"] || "").trim();
+  if (!key) return res.status(401).json({ error: "Isi kunci API Gemini dulu." });
   const prompt = String((req.body && req.body.prompt) || "").slice(0, 6000);
   if (!prompt) return res.status(400).json({ error: "Prompt kosong." });
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
       signal: AbortSignal.timeout(55000),
       body: JSON.stringify({
-        model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
-        max_tokens: 1200,
-        messages: [{ role: "user", content: prompt }],
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { maxOutputTokens: 4096, temperature: 0.4 },
       }),
     });
     const d = await r.json();
-    if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ error: (d.error && d.error.message) || "Gagal memanggil Claude." });
-    const text = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+    if (!r.ok) return res.status(r.status === 429 ? 429 : r.status === 400 || r.status === 403 ? 401 : 502).json({ error: (d.error && d.error.message) || "Gagal memanggil Gemini." });
+    const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+    const text = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join("");
+    if (!text) return res.status(502).json({ error: "Gemini tidak memberi jawaban (mungkin diblokir filter)." });
     res.status(200).json({ text });
   } catch (e) {
-    res.status(502).json({ error: "Gagal terhubung ke Claude." });
+    res.status(502).json({ error: "Gagal terhubung ke Gemini." });
   }
 };
