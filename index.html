@@ -188,6 +188,14 @@ function copy(txt){const done=ok=>{$("msg").textContent=ok?"Tersalin.":"Gagal me
  try{navigator.clipboard.writeText(txt).then(()=>done(true),fb)}catch(_){fb()}}
 function fromLink(){try{const u=new URL(st.g.link.trim());if(!/tokopedia/.test(u.hostname))return;const slug=u.pathname.split("/").filter(Boolean)[1];if(!slug)return;const name=decodeURIComponent(slug).replace(/-/g," ").replace(/\s+/g," ").trim();st.g.produk=name;$("k-g.produk").value=name;$("linkmsg").textContent="Nama produk diambil dari link: "+name}catch(_){}}
 $("draft").addEventListener("click",async()=>{if(!sample)return;const b=$("draft");b.disabled=true;$("linkmsg").textContent="Claude sedang menulis draf...";try{const t=await sample(`Tulis deskripsi produk singkat (maksimal 80 kata, bahasa Indonesia) untuk produk "${st.g.produk||"-"}" berdasarkan nama produknya saja. Jangan mengarang spesifikasi yang tidak bisa disimpulkan dari nama. Balas hanya deskripsinya.`);st.g.desk="[Draf dari Claude, bandingkan dengan deskripsi asli] "+String(t.text||"").trim();$("k-g.desk").value=st.g.desk;$("linkmsg").textContent="Draf dibuat. Periksa dengan halaman Tokopedia."}catch(_){$("linkmsg").textContent="Draf belum bisa dibuat."}b.disabled=false});
+let lastScraped="";
+async function scrapeDesc(){const link=(st.g.link||"").trim();if(!link||link===lastScraped)return;lastScraped=link;const m=$("linkmsg");m.textContent="Mengambil deskripsi dari Tokopedia...";
+ try{const r=await fetch("/api/scrape?url="+encodeURIComponent(link));const d=await r.json();
+  if(d.description){st.g.desk=d.description+(d.price?"\nHarga: Rp"+Number(d.price).toLocaleString("id-ID"):"");$("k-g.desk").value=st.g.desk;m.textContent="Deskripsi diambil otomatis dari Tokopedia.";renderOut()}
+  else m.textContent=d.error||"Deskripsi tidak ditemukan. Tempel manual."}
+ catch(_){m.textContent="Deskripsi belum bisa diambil otomatis di sini. Tempel manual."}}
+$("k-g.link").addEventListener("paste",()=>setTimeout(()=>{fromLink();scrapeDesc()},60));
+$("k-g.link").addEventListener("change",()=>{fromLink();scrapeDesc()});
 // Ide dari Claude
 let sample=null;
 async function initSample(){try{if(window.claude&&claude.use){sample=await claude.use("sample");if(sample){$("gen").classList.remove("hide");$("draft").classList.remove("hide")}}}catch(_){}}
